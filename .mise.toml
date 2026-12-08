@@ -63,11 +63,13 @@ run = [
 
 # TF_WORKSPACE is pinned on every Terraform task so the real-AWS state
 # (default workspace) and the MiniStack state (local workspace) never mix.
+# terraform init runs with -lockfile=readonly so the committed
+# .terraform.lock.hcl is never rewritten (see e2e/terraform/README.md).
 [tasks.e2e-setup]
 description = "Provision AWS resources for E2E tests via Terraform"
 dir = "e2e/terraform"
 env = { TF_WORKSPACE = "default" }
-run = ["terraform init", "terraform apply -auto-approve"]
+run = ["terraform init -lockfile=readonly", "terraform apply -auto-approve"]
 
 [tasks.e2e-run]
 description = "Run E2E test script"
@@ -108,7 +110,7 @@ shell = "bash -c"
 run = """
 set -euo pipefail
 source ../lib/local-env.sh
-terraform init
+terraform init -lockfile=readonly
 terraform apply -auto-approve
 """
 

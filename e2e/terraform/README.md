@@ -37,7 +37,7 @@ the same predefined strategies.
 
 ```bash
 # Initialize
-terraform init
+terraform init -lockfile=readonly
 
 # Preview changes
 terraform plan
@@ -66,7 +66,9 @@ for MiniStack), so the two states never mix.
 ### Provider lock file
 
 `.terraform.lock.hcl` is committed so every run (local, CI, real AWS) uses
-the same provider versions. When upgrading providers, keep hashes for all
+the same provider versions. The mise tasks run `terraform init
+-lockfile=readonly`, so they never rewrite the lock file and fail when a
+provider is missing from it. When upgrading providers, keep hashes for all
 platforms the suite runs on:
 
 ```bash
